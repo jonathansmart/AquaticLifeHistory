@@ -80,9 +80,9 @@ The `Estimate_Growth()` function produces these outputs in three steps:
 
 1. Starting parameters for the models are determined using the Ford-Walford method.
 2. The models are fit to the data using the `nls()` function.
-    + The `nls()` function can be very fragile and prone to non-convergence if the data is not well suited to a particular model. Using the `models` argument to specify different models is a good way to initially exclude problematic growth models if a non-convergence error message occurs.
++ The `nls()` function can be very fragile and prone to non-convergence if the data is not well suited to a particular model. Using the `models` argument to specify different models is a good way to initially exclude problematic growth models if a non-convergence error message occurs.
 3. Bootstrapping is performed to determine 95% confidence intervals along the growth curve. These are included in the plot or returned to the user if `plots = FALSE` is used.
-    + The bootstrap iterations are specified using the `n.bootstraps` argument. The default is 1000.
++ The bootstrap iterations are specified using the `n.bootstraps` argument. The default is 1000.
 
 ## Fitting specific models
 
@@ -106,10 +106,10 @@ Estimate_Growth(data = growth_data, models = c("Log", "Gom"), n.bootstraps = 10)
 Note: The three models must be specified as "VB", "Log" and "Gom". Otherwise there will be an error
 
 ```{r, error = TRUE,  message=FALSE, fig.height = 6, fig.width = 8, eval = FALSE}
-Estimate_Growth(data = growth_data, models = "VBGF")
+Estimate_Growth(data = growth_data, models = "VB")
 ```
 ```{r, error = TRUE,  message=FALSE, fig.height = 6, fig.width = 8,echo=FALSE}
-Estimate_Growth(data = growth_data, models = "VBGF", n.bootstraps = 10)
+Estimate_Growth(data = growth_data, models = "VB", n.bootstraps = 10)
 ```
 
 ## Plot alterations
@@ -199,7 +199,7 @@ ggplot(combined_data, aes(x = Age, y = AVG, fill = Model, col = Model)) +
   geom_point(data = Males, aes(x = Age, y = Length, fill = NULL, col = NULL), alpha = .3) +
   geom_point(data = Females, aes(x = Age, y = Length, fill = NULL, col = NULL), alpha = .3) +
   geom_ribbon(aes(ymin = low, ymax = upp, col = NA), alpha = 0.2)+
-  geom_line(size = 1)+
+  geom_line(linewidth = 1)+
   scale_y_continuous(name = "Length (mm)", limits = c(0,2500), expand = c(0,0))+
   scale_x_continuous(name = "Age (years)", limits = c(0,18), expand = c(0,0))+
   theme_bw()
@@ -229,7 +229,7 @@ ggplot(combined_data, aes(x = Age, y = AVG, fill = Model, col = Model)) +
   geom_point(data = Males, aes(x = Age, y = Length, fill = NULL, col = NULL), alpha = .3) +
   geom_point(data = Females, aes(x = Age, y = Length, fill = NULL, col = NULL), alpha = .3) +
   geom_ribbon(aes(ymin = low, ymax = upp, col = NA), alpha = 0.2)+
-  geom_line(size = 1)+
+  geom_line(linewidth = 1)+
   scale_y_continuous(name = "Length (mm)", limits = c(0,2500), expand = c(0,0))+
   scale_x_continuous(name = "Age (years)", limits = c(0,18), expand = c(0,0))+
   theme_bw()
@@ -264,7 +264,7 @@ combined_data <- rbind(two_pars_Ests, three_pars_Ests)
 ggplot(combined_data, aes(x = Age, y = AVG, fill = Model, col = Model)) +
   geom_point(data = growth_data, aes(x = Age, y = Length, fill = NULL, col = NULL), alpha = .3) +
   geom_ribbon(aes(ymin = low, ymax = upp, col = NA), alpha = 0.2)+
-  geom_line(size = 1)+
+  geom_line(linewidth = 1)+
   scale_y_continuous(name = "Length (mm)", limits = c(0,2500), expand = c(0,0))+
   scale_x_continuous(name = "Age (years)", limits = c(0,18), expand = c(0,0))+
   theme_bw() +
@@ -287,7 +287,7 @@ combined_data <- rbind(two_pars_Ests, three_pars_Ests)
 ggplot(combined_data, aes(x = Age, y = AVG, fill = Model, col = Model)) +
   geom_point(data = growth_data, aes(x = Age, y = Length, fill = NULL, col = NULL), alpha = .3) +
   geom_ribbon(aes(ymin = low, ymax = upp, col = NA), alpha = 0.2)+
-  geom_line(size = 1)+
+  geom_line(linewidth = 1)+
   scale_y_continuous(name = "Length (mm)", limits = c(0,2500), expand = c(0,0))+
   scale_x_continuous(name = "Age (years)", limits = c(0,18), expand = c(0,0))+
   theme_bw() +
@@ -309,5 +309,5 @@ Estimate_Growth(growth_data, correlation.matrix = TRUE, n.bootstraps = 10)
 
 Full details on these approaches can be found in:
 Smart, J. J., Chin, A. , Tobin, A. J. and Simpfendorfer, C. A. (2016) Multimodel approaches in shark and ray growth studies:
-  strengths, weaknesses and the future. Fish and Fisheries, 17: 955-971.https://onlinelibrary.wiley.com/doi/abs/10.1111/faf.12154 which should be cited if this package is used in a publication.
+strengths, weaknesses and the future. Fish and Fisheries, 17: 955-971.https://onlinelibrary.wiley.com/doi/abs/10.1111/faf.12154 which should be cited if this package is used in a publication.
 
