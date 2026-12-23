@@ -46,13 +46,19 @@ Estimate_Age_Maturity <- function(data, error.structure = "binomial", n.bootstra
 
   if(error.structure == "quasibinomial" & display.points == TRUE) warning("'display.points' argument ignored for quasibinomial models")
 
-  if(is.data.frame(data[,grep("age", substr(tolower(names(data)),1,3))])) stop("Age column heading could not be distinguished ")
-  if(is.data.frame(data[,grep("mat", substr(tolower(names(data)),1,3))])) stop("Maturity column heading could not be distinguished ")
+  age_col <- grep(pattern = "age", x = substr(x = tolower(names(data)), start = 1, stop = 3))
+  if(length(age_col) == 0){
+    stop("Age column heading could not be distinguished.")
+  }else if(length(age_col) > 1){
+    stop("Multiple columns determined for age variable.")
+  }
 
-  age_col <- grep("age", substr(tolower(names(data)),1,3))
-  if(length(age_col)>1){stop("Multiple columns determined for age variable")}
-  mat_col <- grep("mat", substr(tolower(names(data)),1,3))
-  if(length(mat_col)>1){stop("Multiple columns determined for maturity variable")}
+  mat_col <- grep(pattern = "mat", x = substr(x = tolower(names(data)), start = 1, stop = 3))
+  if(length(mat_col) == 0){
+    stop("Maturity column heading could not be distinguished.")
+  }else if(length(mat_col) > 1){
+    stop("Multiple columns determined for maturity variable")
+  }
 
   processed_data <- data.frame(Age = data[,age_col],
                                Maturity = data[,mat_col]) %>%
@@ -80,16 +86,16 @@ Estimate_Age_Maturity <- function(data, error.structure = "binomial", n.bootstra
     boot_maturity <-  processed_data %>% boot_data(n.bootstraps) %>%
       dplyr::do( tryCatch( glm(Maturity~Age,data = ., family = "binomial")%>%
                              predict(data.frame(Age=new$Age),type="response") %>% cbind(Age = new$Age, Pred =.) %>% as.data.frame(),
-             warning=function(w){data.frame(Age = new$Age, Pred = NA)}))
+                           warning=function(w){data.frame(Age = new$Age, Pred = NA)}))
 
     boot_ests <- boot_maturity %>% dplyr::group_by(Age) %>% dplyr::summarize(high=quantile(Pred, 0.025, na.rm = TRUE),
-                                                               low=quantile(Pred, 0.975, na.rm = TRUE))
+                                                                             low=quantile(Pred, 0.975, na.rm = TRUE))
 
     results <- cbind(boot_ests, Estimate = preddat$fit) %>%  dplyr::select(Age, Estimate, high,low)
 
     p <- ggplot(results, aes(x = Age, y = Estimate)) +
       geom_ribbon(aes(ymin = low, ymax = high), col = "darkgrey", fill = "grey", alpha =.3)+
-      geom_line(size = 2, col = "royalblue") +
+      geom_line(linewidth = 2, col = "royalblue") +
       geom_point(aes(A50[1], 0.5), col = 'black', size = 4)+
       scale_y_continuous(name = "Proportion mature",  limits = c(0,1), breaks = seq(0,1,.2), expand = c(0,0)) +
       scale_x_continuous(name = "Age (years)", expand = c(0,0),breaks = seq(0,ceiling(max(processed_data$Age)),1))+
@@ -139,7 +145,7 @@ Estimate_Age_Maturity <- function(data, error.structure = "binomial", n.bootstra
                  tidyr::gather(Maturity.group, prop, -Age, -N),
                aes(Age + 0.5, prop, fill = Maturity.group), col = "black", stat="identity", width = 1) +
       geom_ribbon(aes(ymin = low, ymax = high), col = "royalblue", fill = "lightblue", alpha = .6)+
-      geom_line(size = 2, col = "royalblue") +
+      geom_line(linewidth = 2, col = "royalblue") +
       geom_text(data = weighted_data , inherit.aes = FALSE ,aes(Age + 0.5, y = 1.05, label = N))+
       geom_point(aes(A50[1], 0.5), col = 'black', size = 4)+
       scale_fill_manual(values=c("light grey", "grey"), guide = "none")+
@@ -150,7 +156,7 @@ Estimate_Age_Maturity <- function(data, error.structure = "binomial", n.bootstra
       theme(panel.grid = element_blank())
 
   }
-   if (return == "estimates"){
+  if (return == "estimates"){
     return(results)
   } else if(return == "plot"){
     return(p)
@@ -212,14 +218,19 @@ Estimate_Len_Maturity <- function(data, error.structure = "binomial", n.bootstra
 
   if(error.structure == "quasibinomial" & display.points == TRUE) warning("'display.points' argument ignored for quasibinomial models")
 
-  if(is.data.frame(data[,grep("len|tl|lt|siz", substr(tolower(names(data)),1,3))])) stop("Length column heading could not be distinguished ")
+  len_col <- grep(pattern = "len|tl|lt|siz", x = substr(x = tolower(names(data)), start = 1, stop = 3))
+  if(length(len_col) == 0){
+    stop("Length column heading could not be distinguished.")
+  }else if(length(len_col) > 1){
+    stop("Multiple columns determined for length variable.")
+  }
 
-  if(is.data.frame(data[,grep("mat", substr(tolower(names(data)),1,3))])) stop("Maturity column heading could not be distinguished ")
-
-  len_col <- grep("len|tl|lt|siz", substr(tolower(names(data)),1,3))
-  if(length(len_col)>1){stop("Multiple columns determined for length variable")}
-  mat_col <- grep("mat", substr(tolower(names(data)),1,3))
-  if(length(mat_col)>1){stop("Multiple columns determined for maturity variable")}
+  mat_col <- grep(pattern = "mat", x = substr(x = tolower(names(data)), start = 1, stop = 3))
+  if(length(mat_col) == 0){
+    stop("Maturity column heading could not be distinguished.")
+  }else if(length(mat_col) > 1){
+    stop("Multiple columns determined for maturity variable")
+  }
 
   processed_data <- data.frame(Length = data[,len_col],
                                Maturity = data[,mat_col]) %>%
@@ -251,22 +262,22 @@ Estimate_Len_Maturity <- function(data, error.structure = "binomial", n.bootstra
     boot_maturity <-  processed_data %>% boot_data(n.bootstraps) %>%
       dplyr::do(
         tryCatch(glm(Maturity~Length,data = ., family = "binomial")%>%
-           predict(data.frame(Length=new$Length),type="response") %>%
-           cbind(Length = new$Length, Pred =.) %>%
-           as.data.frame(),
-           warning=function(w){data.frame(Length = new$Length, Pred = NA)}
+                   predict(data.frame(Length=new$Length),type="response") %>%
+                   cbind(Length = new$Length, Pred =.) %>%
+                   as.data.frame(),
+                 warning=function(w){data.frame(Length = new$Length, Pred = NA)}
         )
-        )
+      )
 
 
     boot_ests <- boot_maturity %>% dplyr::group_by(Length) %>% dplyr::summarize(high=quantile(Pred, 0.025, na.rm = TRUE),
-                                                                  low=quantile(Pred, 0.975, na.rm = TRUE))
+                                                                                low=quantile(Pred, 0.975, na.rm = TRUE))
 
     results <- cbind(boot_ests, Estimate = preddat$fit) %>% dplyr::select(Length, Estimate, high,low)
 
     p <- ggplot(results, aes(x = Length, y = Estimate)) +
       geom_ribbon(aes(ymin = low, ymax = high), col = "darkgrey", fill = "grey", alpha =.3)+
-      geom_line(size = 2, col = "royalblue") +
+      geom_line(linewidth = 2, col = "royalblue") +
       geom_point(aes(L50[1], 0.5), col = 'black', size = 4)+
       scale_y_continuous(name = "Proportion mature",  limits = c(0,1), breaks = seq(0,1,.2), expand = c(0,0)) +
       scale_x_continuous(name = "Length (cm)",limits =c(min(processed_data$Length)*.8,max(processed_data$Length)*1.1), expand = c(0,0))+
@@ -284,18 +295,18 @@ Estimate_Len_Maturity <- function(data, error.structure = "binomial", n.bootstra
 
   if(error.structure == "quasibinomial"){
     if(max(processed_data$Length) < 500){
-    weighted_data <- processed_data %>% dplyr::mutate(Len.bin = cut(Length, breaks = seq(0, max(Length)+bin.width, bin.width))) %>%
-      tidyr::separate(Len.bin, into = c("Len.start","Len.fin"), sep = ",", remove = FALSE) %>%
-      dplyr::mutate(Length = as.numeric(readr::parse_number(Len.start)),
-             Len.bin = paste(readr::parse_number(Len.start), readr::parse_number(Len.fin), sep = "-")) %>%
-      dplyr::group_by(Length, Len.bin) %>%
-      dplyr::summarise(Maturity.prop = mean(Maturity), N = n())
+      weighted_data <- processed_data %>% dplyr::mutate(Len.bin = cut(Length, breaks = seq(0, max(Length)+bin.width, bin.width))) %>%
+        tidyr::separate(Len.bin, into = c("Len.start","Len.fin"), sep = ",", remove = FALSE) %>%
+        dplyr::mutate(Length = as.numeric(readr::parse_number(Len.start)),
+                      Len.bin = paste(readr::parse_number(Len.start), readr::parse_number(Len.fin), sep = "-")) %>%
+        dplyr::group_by(Length, Len.bin) %>%
+        dplyr::summarise(Maturity.prop = mean(Maturity), N = n())
     }else{
       weighted_data <- processed_data %>% dplyr::mutate( Length = Length/10,
-                                                  Len.bin = cut(Length, breaks = seq(0, max(Length)+bin.width, bin.width/10))) %>%
+                                                         Len.bin = cut(Length, breaks = seq(0, max(Length)+bin.width, bin.width/10))) %>%
         tidyr::separate(Len.bin, into = c("Len.start","Len.fin"), sep = ",", remove = FALSE) %>%
         dplyr::mutate(Length = as.numeric(readr::parse_number(Len.start))*10,
-               Len.bin = paste(readr::parse_number(Len.start)*10, readr::parse_number(Len.fin)*10, sep = "-")) %>%
+                      Len.bin = paste(readr::parse_number(Len.start)*10, readr::parse_number(Len.fin)*10, sep = "-")) %>%
         dplyr::group_by(Length, Len.bin) %>%
         dplyr::summarise(Maturity.prop = mean(Maturity), N = n())
     }
@@ -362,7 +373,7 @@ Estimate_Len_Maturity <- function(data, error.structure = "binomial", n.bootstra
                  tidyr::gather(Maturity.group, prop, -Length, -N, -Len.bin),
                aes(Length, prop, fill = Maturity.group), col = "black", stat="identity", width = bin.width) +
       geom_ribbon(aes(ymin = low, ymax = high), col = "royalblue", fill = "lightblue", alpha = .6)+
-      geom_line(size = 2, col = "royalblue") +
+      geom_line(linewidth = 2, col = "royalblue") +
       geom_text(data = weighted_data , inherit.aes = FALSE ,aes(Length, y = 1.1, label = N))+
       geom_text(data = weighted_data , inherit.aes = FALSE ,aes(Length, y = 1.05, label = Len.bin))+
       geom_point(aes(L50[1], 0.5), col = 'black', size = 4)+

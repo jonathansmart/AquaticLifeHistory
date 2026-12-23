@@ -489,7 +489,7 @@ Estimate_Growth<-function(data, models = c("VB", "Log", "Gom"),  Birth.Len = NUL
     p <- ggplot(Estimates, aes(Age, AVG, col = Model, fill = Model))+
       geom_point(data = Data, aes(Age, Length, col = NULL, fill = NULL), alpha = .2, col = "black") +
       geom_ribbon(aes(ymin = low, ymax = upp), alpha = .4)+
-      geom_line(size = 1)+
+      geom_line(linewidth = 1)+
       scale_y_continuous(name = paste("Length",max_len))+
       scale_x_continuous(name = "Age (years)", breaks = seq(0, Max.Age,1), expand = c(0,0), limits = c(0,Max.Age+0.5))+
       theme_bw()+
